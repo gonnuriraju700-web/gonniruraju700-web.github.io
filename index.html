@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buykuno Admin Portal - Sales Management Module</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        input, select, textarea {
+            transition: all 0.15s ease-in-out;
+        }
+        .view-panel {
+            display: none;
+        }
+        .view-panel.active-panel {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-[#f8f9fa] text-slate-700 text-xs min-h-screen flex antialiased">
+
+    <!-- ========================================== -->
+    <!-- SIDEBAR NAVIGATION MENU                    -->
+    <!-- ========================================== -->
+    <aside class="w-64 bg-[#1b5e20] text-emerald-100 min-h-screen flex flex-col shrink-0 shadow-xl border-r border-[#154d19] z-20">
+        <div class="p-4 bg-[#144d18] flex items-center gap-3 border-b border-[#0f3d12]">
+            <div class="w-10 h-10 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-white text-sm shadow-inner">BK</div>
+            <div>
+                <h1 class="text-xs font-black tracking-wider text-white uppercase">Buykuno</h1>
+                <p class="text-[9px] text-emerald-300 font-bold uppercase tracking-widest">eCom Enterprise Suite</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-4 font-semibold tracking-wide overflow-y-auto">
+            
+            <!-- Module: Sales Management Accordion -->
+            <div class="bg-white/10 rounded-lg p-1 space-y-0.5 border border-white/5">
+                <div class="flex items-center justify-between px-2.5 py-2 text-white bg-white/5 rounded-md">
+                    <div class="flex items-center gap-2.5"><span class="text-xs">🏷️</span> Sales Management</div>
+                    <span class="text-[8px] text-emerald-400">▲</span>
+                </div>
+                <div class="pl-6 pr-1 py-1 space-y-1 block text-[11px]">
+                    <button onclick="switchMasterPanel('salesPriceUpdationView')" id="side-salesPriceUpdationView" class="w-full text-left py-1.5 px-2 rounded text-white bg-[#2e7d32] shadow-sm font-bold block">💰 Sales Price Updation</button>
+                    <button onclick="switchMasterPanel('salesFormView')" id="side-salesFormView" class="w-full text-left py-1.5 px-2 rounded text-emerald-300 hover:text-white transition block">📋 Sales Entry Form</button>
+                </div>
+            </div>
+
+        </nav>
+
+        <div class="p-3 bg-[#144d18] border-t border-[#0f3d12] flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-700 font-bold text-white flex items-center justify-center border border-emerald-500 text-[10px]">SA</div>
+            <div class="text-[10px] font-semibold text-emerald-200">
+                <div>System Admin</div>
+                <div class="text-[8px] text-emerald-400 font-mono">2026 SALES ENGINE</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN WORKSPACE LAYER FRAMEWORK             -->
+    <!-- ========================================== -->
+    <main class="flex-1 flex flex-col min-w-0">
+        <header class="bg-white h-16 shadow-sm border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="text-base text-slate-400">☰</span>
+                <h2 id="topHeaderTitle" class="text-xs font-bold text-slate-800 tracking-tight uppercase">Sales Management / Sales Price Updation</h2>
+            </div>
+            <div class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded">2026 Price Engine Ledger</div>
+        </header>
+
+        <div class="flex-1 p-5 overflow-y-auto space-y-6">
+
+            <!-- ========================================== -->
+            <!-- SUBMENU 1: SALES PRICE UPDATION PANEL      -->
+            <!-- ========================================== -->
+            <div id="salesPriceUpdationView" class="view-panel active-panel space-y-4">
+                
+                <!-- FILTER BAR SECTION -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">🔍 Filter Price Ledger Batches</h3>
+                        <button onclick="resetPriceFilters()" class="text-[10px] text-emerald-700 hover:underline font-bold">Clear Filters</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Warehouse Name</label>
+                            <select id="fltWarehouse" onchange="applyPriceFilters()" class="w-full border p-1.5 bg-white rounded font-mono text-slate-700">
+                                <option value="ALL">All Warehouses</option>
+                                <option value="NAD Kotha Road Junction Logistics Center">NAD Kotha Road Junction Logistics Center</option>
+                                <option value="Visalakshinagar Cold Chain Storage Unit">Visalakshinagar Cold Chain Storage Unit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Product Code / Name</label>
+                            <input type="text" id="fltProduct" oninput="applyPriceFilters()" placeholder="e.g. PRD-AGR or Maize" class="w-full border p-1.5 rounded font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Batch No. / Date</label>
+                            <input type="text" id="fltBatchDate" oninput="applyPriceFilters()" placeholder="Search Batch ID or YYYY-MM-DD" class="w-full border p-1.5 rounded font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Stock Receipt No.</label>
+                            <input type="text" id="fltReceiptNo" oninput="applyPriceFilters()" placeholder="e.g. SR-2026-001" class="w-full border p-1.5 rounded font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCT PRICE DETAILS TABLE -->
+                <div class="bg-white shadow rounded-lg overflow-hidden border border-slate-200 space-y-3 p-4">
+                    <div class="flex justify-between items-center">
+                        <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                            Showing <span id="recordCount" class="text-emerald-800">0</span> Item Batches
+                        </div>
+                        <button onclick="commitBulkPriceUpdates()" class="px-4 py-2 bg-[#1b5e20] hover:bg-[#144d18] text-white font-bold rounded shadow-sm transition cursor-pointer">
+                            💾 Save & Push Prices to Sales Form
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border rounded-lg">
+                        <table class="w-full text-left border-collapse font-mono text-[11px]">
+                            <thead class="bg-slate-800 text-white text-[9px] font-bold uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-2.5 text-center">Sr. No.</th>
+                                    <th class="p-2.5">Product Code</th>
+                                    <th class="p-2.5">Product Name</th>
+                                    <th class="p-2.5 text-center">UOM</th>
+                                    <th class="p-2.5">Warehouse Name</th>
+                                    <th class="p-2.5">Stock Receipt No.</th>
+                                    <th class="p-2.5">Batch No.</th>
+                                    <th class="p-2.5 text-center">Date</th>
+                                    <th class="p-2.5 text-center bg-slate-700">Received Qty</th>
+                                    <th class="p-2.5 text-center bg-slate-700">Available Qty</th>
+                                    <th class="p-2.5 text-right bg-slate-700">Stock Receipt Price</th>
+                                    <th class="p-2.5 text-right w-28 bg-emerald-900 text-emerald-200">Sales Price (Edit)</th>
+                                    <th class="p-2.5 text-center w-20 bg-emerald-900 text-emerald-200">Tax % (Edit)</th>
+                                    <th class="p-2.5 text-right w-24 bg-emerald-900 text-emerald-200">Discount % (Edit)</th>
+                                    <th class="p-2.5">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="priceUpdationGridBody" class="divide-y divide-slate-200 text-slate-700">
+                                <tr>
+                                    <td colspan="15" class="p-4 text-center italic text-slate-400">Loading catalog records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================== -->
+            <!-- SUBMENU 2: LIVE SALES FORM TEST DESK      -->
+            <!-- ========================================== -->
+            <div id="salesFormView" class="view-panel space-y-4">
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm space-y-4">
+                    <div class="border-b pb-2 flex justify-between items-center">
+                        <h3 class="text-sm font-bold text-slate-700">🛒 POS / Sales Invoice Terminal</h3>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Live Active Pricing Data Applied</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Select Warehouse Source</label>
+                            <select id="salesWhSelect" onchange="loadSalesFormProductOptions()" class="w-full border p-1.5 bg-white rounded font-mono font-bold text-emerald-900">
+                                <option value="NAD Kotha Road Junction Logistics Center">NAD Kotha Road Junction Logistics Center</option>
+                                <option value="Visalakshinagar Cold Chain Storage Unit">Visalakshinagar Cold Chain Storage Unit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Select Active Product Batch</label>
+                            <select id="salesBatchSelect" onchange="syncSelectedBatchToSalesLine()" class="w-full border p-1.5 bg-white rounded font-mono">
+                                <option value="" selected disabled>Select Product Batch...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Billing Date</label>
+                            <input type="date" value="2026-08-26" class="w-full border p-1.5 rounded font-mono">
+                        </div>
+                    </div>
+
+                    <!-- Mapped Price Preview Desk -->
+                    <div class="bg-slate-50 p-4 rounded-lg border space-y-3">
+                        <h4 class="font-bold text-slate-600 uppercase text-[10px] tracking-wider">Dynamic Batch Pricing Specs Linked</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3 font-mono text-xs">
+                            <div class="bg-white p-2 border rounded">
+                                <span class="text-[9px] text-slate-400 block font-bold">STOCK RECEIPT PRICE</span>
+                                <span id="posCostPrice" class="font-bold text-slate-700">₹0.00</span>
+                            </div>
+                            <div class="bg-emerald-50 p-2 border border-emerald-200 rounded">
+                                <span class="text-[9px] text-emerald-600 block font-bold">CONFIGURED SALES PRICE</span>
+                                <span id="posSalesPrice" class="font-black text-emerald-800 text-sm">₹0.00</span>
+                            </div>
+                            <div class="bg-white p-2 border rounded">
+                                <span class="text-[9px] text-slate-400 block font-bold">TAX RATE</span>
+                                <span id="posTaxRate" class="font-bold text-blue-700">0%</span>
+                            </div>
+                            <div class="bg-white p-2 border rounded">
+                                <span class="text-[9px] text-slate-400 block font-bold">DISCOUNT %</span>
+                                <span id="posDiscount" class="font-bold text-red-600">0%</span>
+                            </div>
+                            <div class="bg-white p-2 border rounded">
+                                <span class="text-[9px] text-slate-400 block font-bold">AVAILABLE QTY</span>
+                                <span id="posAvailQty" class="font-bold text-slate-800">0</span>
+                            </div>
+                            <div class="bg-white p-2 border rounded">
+                                <span class="text-[9px] text-slate-400 block font-bold">BATCH REF</span>
+                                <span id="posBatchNo" class="font-bold text-slate-500">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- RUNTIME DATA & FILTER ENGINE LOGICS       -->
+    <!-- ========================================== -->
+    <script>
+        // Master dataset structure for Stock Receipts & Pricing
+        let productBatchesMasterLedger = [
+            {
+                srNo: 1,
+                productCode: "PRD-AGR-MZ01",
+                productName: "Hybrid White Maize Seed Grain",
+                uom: "50KG Bag",
+                warehouseName: "NAD Kotha Road Junction Logistics Center",
+                stockReceiptNo: "SR-2026-001",
+                batchNo: "BAT-MZ-2026-01",
+                date: "2026-01-15",
+                receivedQty: 500,
+                availableQty: 380,
+                stockReceiptPrice: 240.00,
+                salesPrice: 280.00,
+                taxPercent: 5.0,
+                discountPercent: 2.5,
+                remarks: "Prime Quality Hybrid Grade"
+            },
+            {
+                srNo: 2,
+                productCode: "PRD-AGR-UR05",
+                productName: "Granular Urea Nitrogen Fertilizer 46%",
+                uom: "50KG Bag",
+                warehouseName: "NAD Kotha Road Junction Logistics Center",
+                stockReceiptNo: "SR-2026-002",
+                batchNo: "BAT-UR-2026-09",
+                date: "2026-02-10",
+                receivedQty: 200,
+                availableQty: 150,
+                stockReceiptPrice: 320.00,
+                salesPrice: 370.00,
+                taxPercent: 12.0,
+                discountPercent: 5.0,
+                remarks: "Standard Nitrogen Stock"
+            },
+            {
+                srNo: 3,
+                productCode: "PRD-IND-RB12",
+                productName: "High Tensile TMT Steel Rebar 12mm",
+                uom: "Metric Ton",
+                warehouseName: "Visalakshinagar Cold Chain Storage Unit",
+                stockReceiptNo: "SR-2026-003",
+                batchNo: "BAT-RB-2026-03",
+                date: "2026-03-01",
+                receivedQty: 50,
+                availableQty: 42,
+                stockReceiptPrice: 8500.00,
+                salesPrice: 9600.00,
+                taxPercent: 18.0,
+                discountPercent: 1.5,
+                remarks: "Structural Grade TMT"
+            },
+            {
+                srNo: 4,
+                productCode: "PRD-AGR-MZ01",
+                productName: "Hybrid White Maize Seed Grain",
+                uom: "50KG Bag",
+                warehouseName: "Visalakshinagar Cold Chain Storage Unit",
+                stockReceiptNo: "SR-2026-004",
+                batchNo: "BAT-MZ-2026-02",
+                date: "2026-04-18",
+                receivedQty: 300,
+                availableQty: 300,
+                stockReceiptPrice: 245.00,
+                salesPrice: 290.00,
+                taxPercent: 5.0,
+                discountPercent: 0.0,
+                remarks: "Fresh Stock Intake"
+            }
+        ];
+
+        let filteredGridData = [...productBatchesMasterLedger];
+
+        document.addEventListener("DOMContentLoaded", function () {
+            renderPriceGridTable();
+            loadSalesFormProductOptions();
+        });
+
+        function switchMasterPanel(panelId) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active-panel'));
+            document.getElementById(panelId).classList.add('active-panel');
+            
+            const topHeader = document.getElementById('topHeaderTitle');
+            if (panelId === 'salesPriceUpdationView') {
+                topHeader.innerText = "Sales Management / Sales Price Updation";
+                document.getElementById('side-salesPriceUpdationView').className = "w-full text-left py-1.5 px-2 rounded text-white bg-[#2e7d32] shadow-sm font-bold block";
+                document.getElementById('side-salesFormView').className = "w-full text-left py-1.5 px-2 rounded text-emerald-300 hover:text-white transition block";
+            } else {
+                topHeader.innerText = "Sales Management / Sales Entry Form";
+                document.getElementById('side-salesFormView').className = "w-full text-left py-1.5 px-2 rounded text-white bg-[#2e7d32] shadow-sm font-bold block";
+                document.getElementById('side-salesPriceUpdationView').className = "w-full text-left py-1.5 px-2 rounded text-emerald-300 hover:text-white transition block";
+            }
+        }
+
+        // Render Data Table with Inline Editable Inputs for Prices
+        function renderPriceGridTable() {
+            const tbody = document.getElementById('priceUpdationGridBody');
+            tbody.innerHTML = '';
+            document.getElementById('recordCount').innerText = filteredGridData.length;
+
+            if (filteredGridData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="15" class="p-4 text-center italic text-slate-400">No matching stock batches found for specified filter criteria.</td></tr>`;
+                return;
+            }
+
+            filteredGridData.forEach((row, index) => {
+                const masterIndex = productBatchesMasterLedger.findIndex(x => x.srNo === row.srNo);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 text-center font-bold text-slate-400">${row.srNo}</td>
+                        <td class="p-2.5 font-bold text-slate-800">${row.productCode}</td>
+                        <td class="p-2.5 font-semibold text-slate-700">${row.productName}</td>
+                        <td class="p-2.5 text-center font-bold">${row.uom}</td>
+                        <td class="p-2.5 text-slate-600">${row.warehouseName}</td>
+                        <td class="p-2.5 font-bold text-blue-700">${row.stockReceiptNo}</td>
+                        <td class="p-2.5 font-bold text-slate-700">${row.batchNo}</td>
+                        <td class="p-2.5 text-center text-slate-500">${row.date}</td>
+                        <td class="p-2.5 text-center font-bold">${row.receivedQty}</td>
+                        <td class="p-2.5 text-center font-black text-emerald-700">${row.availableQty}</td>
+                        <td class="p-2.5 text-right font-bold text-slate-600">₹${row.stockReceiptPrice.toFixed(2)}</td>
+                        <td class="p-2.5 bg-emerald-50/50">
+                            <input type="number" step="0.01" value="${row.salesPrice}" onchange="updateMasterMemoryValue(${masterIndex}, 'salesPrice', this.value)" class="w-full border border-emerald-300 rounded p-1 text-right font-bold text-emerald-900 bg-white">
+                        </td>
+                        <td class="p-2.5 bg-emerald-50/50">
+                            <input type="number" step="0.1" value="${row.taxPercent}" onchange="updateMasterMemoryValue(${masterIndex}, 'taxPercent', this.value)" class="w-full border border-emerald-300 rounded p-1 text-center font-bold text-blue-800 bg-white">%
+                        </td>
+                        <td class="p-2.5 bg-emerald-50/50">
+                            <input type="number" step="0.1" value="${row.discountPercent}" onchange="updateMasterMemoryValue(${masterIndex}, 'discountPercent', this.value)" class="w-full border border-emerald-300 rounded p-1 text-right font-bold text-red-600 bg-white">%
+                        </td>
+                        <td class="p-2.5">
+                            <input type="text" value="${row.remarks}" onchange="updateMasterMemoryValue(${masterIndex}, 'remarks', this.value)" class="w-full border rounded p-1 text-slate-600">
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Live Filter Mechanics
+        function applyPriceFilters() {
+            const wh = document.getElementById('fltWarehouse').value;
+            const prod = document.getElementById('fltProduct').value.toLowerCase().trim();
+            const batchDate = document.getElementById('fltBatchDate').value.toLowerCase().trim();
+            const receipt = document.getElementById('fltReceiptNo').value.toLowerCase().trim();
+
+            filteredGridData = productBatchesMasterLedger.filter(item => {
+                const matchWh = (wh === 'ALL' || item.warehouseName === wh);
+                const matchProd = (!prod || item.productCode.toLowerCase().includes(prod) || item.productName.toLowerCase().includes(prod));
+                const matchBatchDate = (!batchDate || item.batchNo.toLowerCase().includes(batchDate) || item.date.includes(batchDate));
+                const matchReceipt = (!receipt || item.stockReceiptNo.toLowerCase().includes(receipt));
+
+                return matchWh && matchProd && matchBatchDate && matchReceipt;
+            });
+
+            renderPriceGridTable();
+        }
+
+        function resetPriceFilters() {
+            document.getElementById('fltWarehouse').value = 'ALL';
+            document.getElementById('fltProduct').value = '';
+            document.getElementById('fltBatchDate').value = '';
+            document.getElementById('fltReceiptNo').value = '';
+            applyPriceFilters();
+        }
+
+        // In-Memory Live Update Data Handlers
+        function updateMasterMemoryValue(index, key, val) {
+            if (key === 'remarks') {
+                productBatchesMasterLedger[index][key] = val;
+            } else {
+                productBatchesMasterLedger[index][key] = parseFloat(val) || 0;
+            }
+        }
+
+        function commitBulkPriceUpdates() {
+            alert("Sales prices, tax rates, and discount configurations updated successfully across all relevant sales forms.");
+            loadSalesFormProductOptions();
+        }
+
+        // Sales Form Binding Mechanics
+        function loadSalesFormProductOptions() {
+            const whName = document.getElementById('salesWhSelect').value;
+            const batchSelect = document.getElementById('salesBatchSelect');
+            batchSelect.innerHTML = '<option value="" selected disabled>Select Product Batch...</option>';
+
+            const matchingBatches = productBatchesMasterLedger.filter(x => x.warehouseName === whName && x.availableQty > 0);
+            matchingBatches.forEach(b => {
+                batchSelect.innerHTML += `<option value="${b.srNo}">${b.productCode} - ${b.productName} [Batch: ${b.batchNo}]</option>`;
+            });
+
+            clearPosPreview();
+        }
+
+        function syncSelectedBatchToSalesLine() {
+            const srNo = parseInt(document.getElementById('salesBatchSelect').value);
+            const item = productBatchesMasterLedger.find(x => x.srNo === srNo);
+
+            if (item) {
+                document.getElementById('posCostPrice').innerText = "₹" + item.stockReceiptPrice.toFixed(2);
+                document.getElementById('posSalesPrice').innerText = "₹" + item.salesPrice.toFixed(2);
+                document.getElementById('posTaxRate').innerText = item.taxPercent + "%";
+                document.getElementById('posDiscount').innerText = item.discountPercent + "%";
+                document.getElementById('posAvailQty').innerText = item.availableQty + " " + item.uom;
+                document.getElementById('posBatchNo').innerText = item.batchNo;
+            }
+        }
+
+        function clearPosPreview() {
+            document.getElementById('posCostPrice').innerText = "₹0.00";
+            document.getElementById('posSalesPrice').innerText = "₹0.00";
+            document.getElementById('posTaxRate').innerText = "0%";
+            document.getElementById('posDiscount').innerText = "0%";
+            document.getElementById('posAvailQty').innerText = "0";
+            document.getElementById('posBatchNo').innerText = "-";
+        }
+    </script>
+</body>
+</html>
